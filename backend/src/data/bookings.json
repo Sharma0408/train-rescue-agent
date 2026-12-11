@@ -1,0 +1,38 @@
+[
+  {
+    "pnr": "4521098763", "passenger": "Aarav Mehta", "date": "2026-12-14",
+    "status": "CANCELLED_BY_RAILWAY", "refundEligible": true,
+    "legs": [
+      { "trainId": "12951", "from": "NDLS", "to": "BCT", "class": "3A", "fare": 2076, "seatStatus": "CNF" }
+    ]
+  },
+  {
+    "pnr": "8830021745", "passenger": "Priya Nair", "date": "2026-12-14",
+    "status": "CONFIRMED", "refundEligible": false,
+    "legs": [
+      { "trainId": "12901", "from": "NDLS", "to": "KOTA", "class": "3A", "fare": 698, "seatStatus": "CNF" },
+      { "trainId": "12961", "from": "KOTA", "to": "BCT", "class": "3A", "fare": 1379, "seatStatus": "CNF" }
+    ]
+  },
+  {
+    "pnr": "6102937455", "passenger": "Rohan Verma", "date": "2026-12-15",
+    "status": "CANCELLED_BY_RAILWAY", "refundEligible": true,
+    "legs": [
+      { "trainId": "12925", "from": "NDLS", "to": "BCT", "class": "3A", "fare": 2076, "seatStatus": "CNF" }
+    ]
+  },
+  {
+    "pnr": "3349081276", "passenger": "Sneha Iyer", "date": "2026-12-15",
+    "status": "CONFIRMED", "refundEligible": false,
+    "legs": [
+      { "trainId": "12953", "from": "NDLS", "to": "BCT", "class": "2A", "fare": 2906, "seatStatus": "CNF" }
+    ]
+  },
+  {
+    "pnr": "9017738452", "passenger": "Imran Khan", "date": "2026-12-14",
+    "status": "WAITLISTED", "refundEligible": false,
+    "legs": [
+      { "trainId": "12961", "from": "KOTA", "to": "BCT", "class": "SL", "fare": 551, "seatStatus": "WL/22" }
+    ]
+  }
+]

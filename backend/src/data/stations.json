@@ -1,0 +1,7 @@
+[
+  { "code": "NDLS", "name": "New Delhi", "city": "Delhi" },
+  { "code": "KOTA", "name": "Kota Junction", "city": "Kota" },
+  { "code": "BRC", "name": "Vadodara Junction", "city": "Vadodara" },
+  { "code": "ST", "name": "Surat", "city": "Surat" },
+  { "code": "BCT", "name": "Mumbai Central", "city": "Mumbai" }
+]

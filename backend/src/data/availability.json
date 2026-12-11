@@ -1,0 +1,56 @@
+{
+  "2026-12-14": {
+    "12953": {
+      "1A": { "status": "AVAILABLE", "seats": 4 },
+      "2A": { "status": "AVAILABLE", "seats": 12 },
+      "3A": { "status": "AVAILABLE", "seats": 30 }
+    },
+    "12925": {
+      "SL": { "status": "FULL" },
+      "3A": { "status": "RAC", "position": 8 },
+      "2A": { "status": "AVAILABLE", "seats": 3 }
+    },
+    "12901": {
+      "SL": { "status": "AVAILABLE", "seats": 40 },
+      "3A": { "status": "AVAILABLE", "seats": 20 },
+      "2A": { "status": "AVAILABLE", "seats": 6 }
+    },
+    "12961": {
+      "SL": { "status": "WL", "position": 22 },
+      "3A": { "status": "WL", "position": 14 },
+      "2A": { "status": "AVAILABLE", "seats": 2 }
+    },
+    "12963": {
+      "SL": { "status": "AVAILABLE", "seats": 15 },
+      "3A": { "status": "WL", "position": 5 },
+      "2A": { "status": "AVAILABLE", "seats": 4 }
+    }
+  },
+  "2026-12-15": {
+    "12951": {
+      "1A": { "status": "AVAILABLE", "seats": 2 },
+      "2A": { "status": "WL", "position": 20 },
+      "3A": { "status": "FULL" }
+    },
+    "12953": {
+      "1A": { "status": "AVAILABLE", "seats": 3 },
+      "2A": { "status": "AVAILABLE", "seats": 10 },
+      "3A": { "status": "AVAILABLE", "seats": 25 }
+    },
+    "12901": {
+      "SL": { "status": "AVAILABLE", "seats": 35 },
+      "3A": { "status": "AVAILABLE", "seats": 18 },
+      "2A": { "status": "AVAILABLE", "seats": 5 }
+    },
+    "12961": {
+      "SL": { "status": "AVAILABLE", "seats": 20 },
+      "3A": { "status": "WL", "position": 9 },
+      "2A": { "status": "AVAILABLE", "seats": 2 }
+    },
+    "12963": {
+      "SL": { "status": "AVAILABLE", "seats": 12 },
+      "3A": { "status": "WL", "position": 3 },
+      "2A": { "status": "AVAILABLE", "seats": 6 }
+    }
+  }
+}

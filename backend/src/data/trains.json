@@ -1,0 +1,63 @@
+[
+  {
+    "id": "12951", "name": "Mumbai Rajdhani",
+    "classes": { "1A": 3.6, "2A": 2.1, "3A": 1.5 },
+    "stops": [
+      { "station": "NDLS", "km": 0, "arr": null, "dep": "16:30", "day": 0 },
+      { "station": "KOTA", "km": 465, "arr": "21:35", "dep": "21:45", "day": 0 },
+      { "station": "BRC", "km": 1020, "arr": "03:35", "dep": "03:45", "day": 1 },
+      { "station": "ST", "km": 1190, "arr": "05:40", "dep": "05:45", "day": 1 },
+      { "station": "BCT", "km": 1384, "arr": "08:15", "dep": null, "day": 1 }
+    ]
+  },
+  {
+    "id": "12953", "name": "August Kranti Rajdhani",
+    "classes": { "1A": 3.6, "2A": 2.1, "3A": 1.5 },
+    "stops": [
+      { "station": "NDLS", "km": 0, "arr": null, "dep": "17:15", "day": 0 },
+      { "station": "KOTA", "km": 465, "arr": "22:25", "dep": "22:35", "day": 0 },
+      { "station": "BRC", "km": 1020, "arr": "04:25", "dep": "04:35", "day": 1 },
+      { "station": "ST", "km": 1190, "arr": "06:30", "dep": "06:35", "day": 1 },
+      { "station": "BCT", "km": 1384, "arr": "10:05", "dep": null, "day": 1 }
+    ]
+  },
+  {
+    "id": "12925", "name": "Paschim Express",
+    "classes": { "SL": 0.6, "3A": 1.5, "2A": 2.1 },
+    "stops": [
+      { "station": "NDLS", "km": 0, "arr": null, "dep": "11:00", "day": 0 },
+      { "station": "KOTA", "km": 465, "arr": "17:20", "dep": "17:30", "day": 0 },
+      { "station": "BRC", "km": 1020, "arr": "01:30", "dep": "01:40", "day": 1 },
+      { "station": "ST", "km": 1190, "arr": "04:20", "dep": "04:25", "day": 1 },
+      { "station": "BCT", "km": 1384, "arr": "07:05", "dep": null, "day": 1 }
+    ]
+  },
+  {
+    "id": "12901", "name": "Delhi Kota Superfast",
+    "classes": { "SL": 0.6, "3A": 1.5, "2A": 2.1 },
+    "stops": [
+      { "station": "NDLS", "km": 0, "arr": null, "dep": "13:00", "day": 0 },
+      { "station": "KOTA", "km": 465, "arr": "19:30", "dep": null, "day": 0 }
+    ]
+  },
+  {
+    "id": "12961", "name": "Kota Mumbai Express",
+    "classes": { "SL": 0.6, "3A": 1.5, "2A": 2.1 },
+    "stops": [
+      { "station": "KOTA", "km": 0, "arr": null, "dep": "20:10", "day": 0 },
+      { "station": "BRC", "km": 555, "arr": "01:50", "dep": "02:00", "day": 1 },
+      { "station": "ST", "km": 725, "arr": "04:30", "dep": "04:35", "day": 1 },
+      { "station": "BCT", "km": 919, "arr": "07:30", "dep": null, "day": 1 }
+    ]
+  },
+  {
+    "id": "12963", "name": "Kota Mumbai Night Mail",
+    "classes": { "SL": 0.6, "3A": 1.5, "2A": 2.1 },
+    "stops": [
+      { "station": "KOTA", "km": 0, "arr": null, "dep": "23:15", "day": 0 },
+      { "station": "BRC", "km": 555, "arr": "05:10", "dep": "05:20", "day": 1 },
+      { "station": "ST", "km": 725, "arr": "07:40", "dep": "07:45", "day": 1 },
+      { "station": "BCT", "km": 919, "arr": "10:25", "dep": null, "day": 1 }
+    ]
+  }
+]

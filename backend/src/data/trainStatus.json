@@ -1,0 +1,5 @@
+[
+  { "trainId": "12951", "date": "2026-12-14", "status": "CANCELLED", "delayMinutes": 0, "reason": "Track maintenance work" },
+  { "trainId": "12901", "date": "2026-12-14", "status": "DELAYED", "delayMinutes": 180, "reason": "Signal failure near Sawai Madhopur" },
+  { "trainId": "12925", "date": "2026-12-15", "status": "CANCELLED", "delayMinutes": 0, "reason": "Operational reasons" }
+]
