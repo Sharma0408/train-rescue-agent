@@ -6,7 +6,7 @@ import {
   addDays, toMinutes, formatMinutes, parseDateTime, connectionRisk,
 } from "./helpers.js";
 
-//  read JSON files 
+// read JSON files 
 const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
 const load = (file) => JSON.parse(fs.readFileSync(path.join(dataDir, file), "utf-8"));
 
@@ -18,9 +18,9 @@ export class MockBackend extends RailwayBackend {
     this.statuses = load("trainStatus.json");
     this.availability = load("availability.json");
     this.bookings = load("bookings.json"); 
-    // kept in memory; new bookings reset on restart
   }
 
+  
   resolveStation(input) {
     const q = String(input).trim().toLowerCase();
     const s = this.stations.find(
@@ -39,14 +39,13 @@ export class MockBackend extends RailwayBackend {
     return train;
   }
 
-
+  
   segment(train, from, to) {
     const i = train.stops.findIndex((s) => s.station === from);
     const j = train.stops.findIndex((s) => s.station === to);
     if (i === -1 || j === -1 || i >= j) return null;
     return { fromStop: train.stops[i], toStop: train.stops[j] };
   }
-
 
   statusFor(trainId, runDate) {
     const s = this.statuses.find((x) => x.trainId === trainId && x.date === runDate);
@@ -65,13 +64,13 @@ export class MockBackend extends RailwayBackend {
       from: seg.fromStop.station,
       to: seg.toStop.station,
       runDate,
+      boardingDate: formatMinutes(dep).slice(0, 10),
       status: st.status,
       delayMinutes: st.delayMinutes,
       disruptionReason: st.reason,
       scheduledDeparture: formatMinutes(dep),
       scheduledArrival: formatMinutes(arr),
       expectedDeparture: formatMinutes(dep + st.delayMinutes), 
-      // schedule + delay
       expectedArrival: formatMinutes(arr + st.delayMinutes),
       durationMinutes: arr - dep,
       classes: Object.entries(train.classes).map(([cls, ratePerKm]) => ({
@@ -82,11 +81,39 @@ export class MockBackend extends RailwayBackend {
     };
   }
 
+  
+  planLegs(legs) {
+    return legs.map((leg) => {
+      const train = this.getTrain(leg.trainId);
+      const from = this.resolveStation(leg.from);
+      const to = this.resolveStation(leg.to);
+      const seg = this.segment(train, from, to);
+      if (!seg) throw new BackendError("INVALID_ROUTE", `Train ${train.id} does not run from ${from} to ${to}.`);
+      if (!train.classes[leg.class]) throw new BackendError("UNKNOWN_CLASS", `Train ${train.id} has no class ${leg.class}.`);
+      const runDate = addDays(leg.date, -seg.fromStop.day);
+      if (this.statusFor(train.id, runDate).status === "CANCELLED") {
+        throw new BackendError("TRAIN_CANCELLED", `Train ${train.id} is cancelled on ${runDate}.`);
+      }
+      const avail = this.availability[runDate]?.[train.id]?.[leg.class];
+      if (!avail || avail.status === "FULL") {
+        throw new BackendError("NO_SEATS", `No seats in ${leg.class} on train ${train.id} for ${leg.date}.`);
+      }
+      const seatStatus = avail.status === "AVAILABLE" ? "CNF" : `${avail.status}/${avail.position}`;
+      const fare = Math.round(train.classes[leg.class] * (seg.toStop.km - seg.fromStop.km));
+      return {
+        leg: { trainId: train.id, trainName: train.name, from, to, class: leg.class, fare, seatStatus, date: leg.date },
+        runDate,
+        avail,
+      };
+    });
+  }
+
+ 
 
   async getBooking(pnr) {
     const booking = this.bookings.find((b) => b.pnr === String(pnr));
     if (!booking) throw new BackendError("BOOKING_NOT_FOUND", `No booking found for PNR ${pnr}.`);
-    // Add live train info to every leg, so the agent can see delays and cancellations
+    
     const legs = booking.legs.map((leg) => {
       const train = this.getTrain(leg.trainId);
       const seg = this.segment(train, leg.from, leg.to);
@@ -109,7 +136,7 @@ export class MockBackend extends RailwayBackend {
     return { trainName: train.name, ...this.statusFor(train.id, date) };
   }
 
-  
+ 
   async searchTrains({ from, to, date, departAfter, arriveBy }) {
     const f = this.resolveStation(from);
     const t = this.resolveStation(to);
@@ -126,7 +153,7 @@ export class MockBackend extends RailwayBackend {
     return options.sort((a, b) => parseDateTime(a.expectedArrival) - parseDateTime(b.expectedArrival));
   }
 
-
+  
   async searchWithConnections({ from, to, date, maxLayoverMinutes = 720 }) {
     const f = this.resolveStation(from);
     const t = this.resolveStation(to);
@@ -147,12 +174,12 @@ export class MockBackend extends RailwayBackend {
           const segB = this.segment(B, via, t);
           if (!segB) continue;
 
-          
+         
           const arrivalDate = optA.expectedArrival.slice(0, 10);
           for (const depDate of [arrivalDate, addDays(arrivalDate, 1)]) {
             const optB = this.buildOption(B, segB, addDays(depDate, -segB.fromStop.day));
             const wait = parseDateTime(optB.expectedDeparture) - parseDateTime(optA.expectedArrival);
-            if (wait < 0) continue; // already left, try the next day
+            if (wait < 0) continue; 
             if (wait <= maxLayoverMinutes && optB.status !== "CANCELLED") {
               routes.push({
                 from: f,
@@ -187,30 +214,21 @@ export class MockBackend extends RailwayBackend {
     return connectionRisk(arrival, departure);
   }
 
+ 
+  async previewBooking({ passenger, legs }) {
+    const planned = this.planLegs(legs);
+    return {
+      passenger,
+      legs: planned.map((p) => p.leg),
+      totalFare: planned.reduce((sum, p) => sum + p.leg.fare, 0),
+    };
+  }
+
   
   async bookTicket({ passenger, legs }) {
-    // 1) Check every leg first, so we never half-book
-    const planned = legs.map((leg) => {
-      const train = this.getTrain(leg.trainId);
-      const from = this.resolveStation(leg.from);
-      const to = this.resolveStation(leg.to);
-      const seg = this.segment(train, from, to);
-      if (!seg) throw new BackendError("INVALID_ROUTE", `Train ${train.id} does not run from ${from} to ${to}.`);
-      if (!train.classes[leg.class]) throw new BackendError("UNKNOWN_CLASS", `Train ${train.id} has no class ${leg.class}.`);
-      const runDate = addDays(leg.date, -seg.fromStop.day);
-      if (this.statusFor(train.id, runDate).status === "CANCELLED") {
-        throw new BackendError("TRAIN_CANCELLED", `Train ${train.id} is cancelled on ${runDate}.`);
-      }
-      const avail = this.availability[runDate]?.[train.id]?.[leg.class];
-      if (!avail || avail.status === "FULL") {
-        throw new BackendError("NO_SEATS", `No seats in ${leg.class} on train ${train.id} for ${leg.date}.`);
-      }
-      const seatStatus = avail.status === "AVAILABLE" ? "CNF" : `${avail.status}/${avail.position}`;
-      const fare = Math.round(train.classes[leg.class] * (seg.toStop.km - seg.fromStop.km));
-      return { leg: { trainId: train.id, from, to, class: leg.class, fare, seatStatus }, runDate, avail };
-    });
+    const planned = this.planLegs(legs); 
 
-    // 2) Everything is fine, take the seats and create the booking
+    // everything is fine, take the seats and create the booking
     for (const p of planned) {
       if (p.avail.status === "AVAILABLE") {
         p.avail.seats -= 1;
@@ -223,10 +241,34 @@ export class MockBackend extends RailwayBackend {
       date: legs[0].date,
       status: planned.every((p) => p.leg.seatStatus === "CNF") ? "CONFIRMED" : "WAITLISTED",
       refundEligible: false,
-      legs: planned.map((p) => p.leg),
+      legs: planned.map((p) => ({
+        trainId: p.leg.trainId,
+        from: p.leg.from,
+        to: p.leg.to,
+        class: p.leg.class,
+        fare: p.leg.fare,
+        seatStatus: p.leg.seatStatus,
+      })),
     };
     this.bookings.push(booking);
     return structuredClone(booking);
+  }
+
+  
+  async previewCancellation(pnr) {
+    const booking = this.bookings.find((b) => b.pnr === String(pnr));
+    if (!booking) throw new BackendError("BOOKING_NOT_FOUND", `No booking found for PNR ${pnr}.`);
+    if (booking.status === "REFUNDED" || booking.status === "CANCELLED_BY_PASSENGER") {
+      throw new BackendError("ALREADY_CANCELLED", `Booking ${pnr} is already cancelled.`);
+    }
+    const total = booking.legs.reduce((sum, l) => sum + l.fare, 0);
+    const railwayCancelled = booking.status === "CANCELLED_BY_RAILWAY";
+    return {
+      pnr: booking.pnr,
+      currentStatus: booking.status,
+      refundAmount: railwayCancelled ? total : Math.round(total * 0.75),
+      refundRule: railwayCancelled ? "Cancelled by railway: full refund" : "Passenger cancellation: 25% charge",
+    };
   }
 
   async cancelTicket(pnr) {
@@ -236,13 +278,11 @@ export class MockBackend extends RailwayBackend {
       throw new BackendError("ALREADY_CANCELLED", `Booking ${pnr} is already cancelled.`);
     }
     const total = booking.legs.reduce((sum, l) => sum + l.fare, 0);
-    // Mock rule: full refund if the railway cancelled it, otherwise 25% cancellation charge
+    
     const railwayCancelled = booking.status === "CANCELLED_BY_RAILWAY";
     const refundAmount = railwayCancelled ? total : Math.round(total * 0.75);
     booking.status = railwayCancelled ? "REFUNDED" : "CANCELLED_BY_PASSENGER";
     return { pnr: booking.pnr, status: booking.status, refundAmount };
   }
 }
-
-
 
