@@ -24,6 +24,8 @@ export const optionSchema = z.object({
 
 export const agentAnswerSchema = z.object({
   status: z.enum(["NEEDS_INFO", "OPTIONS", "PROPOSAL_CREATED", "INFO_ONLY", "NO_OPTIONS"]),
+    deadline: z.string().describe("The passenger's arrival deadline as YYYY-MM-DDTHH:MM, or an empty string if none was given"),
+  budget: z.number().describe("The passenger's budget in rupees, or 0 if none was given"),
   problemType: z.enum([
     "DELAY", "CANCELLATION", "MISSED_CONNECTION", "BOOKING_ISSUE", "ALTERNATIVE_REQUEST", "UNKNOWN",
   ]),

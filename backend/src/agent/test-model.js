@@ -2,7 +2,7 @@ import "dotenv/config";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 
-const name = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const name = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
 console.log("Model:", name, "| key set:", Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY));
 
 const start = Date.now();
