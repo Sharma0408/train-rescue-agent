@@ -1,3 +1,5 @@
+import "./instrumentation.js";
+import { checkUserInput, detectInjection } from "./guardrails.js";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -70,12 +72,20 @@ function friendlyError(e) {
 }
 
 app.post("/api/chat", async (req, res) => {
+
   const parsed = chatRequestSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "INVALID_REQUEST", message: parsed.error.issues[0]?.message ?? "Invalid request" });
   }
   const { message, history } = parsed.data;
 
+const g = checkUserInput(message);
+if (!g.ok) {
+  return res.status(400).json({ error: "PROMPT_INJECTION", message: g.message });
+}
+if (history.some((h) => detectInjection(h.text ?? h.content ?? ""))) {
+  return res.status(400).json({ error: "PROMPT_INJECTION", message: "Your earlier messages contain text I can't act on. Please start a new request." });
+}
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
     "Cache-Control": "no-cache, no-transform",

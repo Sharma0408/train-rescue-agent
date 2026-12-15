@@ -6,9 +6,13 @@ import { createProposal } from "../proposals.js";
 import {
   dateStr, dateTimeStr, pnrStr, trainIdStr, classCode, stationStr, bookingLeg,
 } from "../schemas/index.js";
+import { sanitizeToolText } from "../guardrails.js";
 
-
-const ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }] });
+const ok = (data) => {
+  const { value, flagged } = sanitizeToolText(data);
+  if (flagged) console.warn("Injection-like text in tool result");
+  return { content: [{ type: "text", text: JSON.stringify(value) }] };
+};
 
 const fail = (err) => {
   const known = err instanceof BackendError;

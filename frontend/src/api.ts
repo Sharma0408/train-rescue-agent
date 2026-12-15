@@ -8,8 +8,7 @@ type StreamHandlers = {
   onError: (error: ChatError) => void;
 };
 
-// Sends a message and reads the answer as a stream of events (Server-Sent Events).
-// Aborting `signal` (the Stop button) closes the connection, and the server then stops the agent.
+
 export async function streamChat(
   message: string,
   history: HistoryItem[],
@@ -39,7 +38,7 @@ export async function streamChat(
     try {
       msg = (await res.json()).message ?? msg;
     } catch {
-      /* keep the default message */
+      
     }
     handlers.onError({ code: "REQUEST_FAILED", message: msg, retryable: res.status >= 500 });
     return;
@@ -61,7 +60,7 @@ export async function streamChat(
       buffer = buffer.slice(end + 2);
       const event = /^event: (.*)$/m.exec(block)?.[1];
       const data = /^data: (.*)$/m.exec(block)?.[1];
-      if (!event || !data) continue; // keep-alive pings have neither
+      if (!event || !data) continue; 
       const payload = JSON.parse(data);
       if (event === "step") handlers.onStep(payload as Step);
       else if (event === "answer") {
@@ -86,7 +85,7 @@ export async function streamChat(
 async function proposalRequest(path: string, method: "GET" | "POST"): Promise<Proposal> {
   const res = await fetch(`${API_URL}/api/proposals/${path}`, { method });
   const body = await res.json().catch(() => ({}));
-  // 422 means "approved, but the railway refused it" and still carries the proposal
+  
   if (!res.ok && res.status !== 422) throw new Error(body.message ?? "Request failed");
   return body as Proposal;
 }

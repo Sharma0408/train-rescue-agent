@@ -14,7 +14,11 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/mcp": "^2.0.115",
+    "@langfuse/otel": "^6.2.0",
+    "@langfuse/tracing": "^6.2.0",
+    "@langfuse/vercel-ai-sdk": "^6.2.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@opentelemetry/sdk-node": "^0.223.2",
     "ai": "^7.1.5",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

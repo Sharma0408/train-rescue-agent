@@ -35,6 +35,7 @@ export async function runAgent({ history = [], userMessage, onStep, abortSignal 
     let forceFirstTool = process.env.FORCE_FIRST_TOOL !== "false";
 
     const agent = new ToolLoopAgent({
+      telemetry: { functionId: "train-rescue-agent" },
       model: google(process.env.GEMINI_MODEL || "gemini-flash-lite-latest"),
       instructions: SYSTEM_PROMPT,
       tools,
