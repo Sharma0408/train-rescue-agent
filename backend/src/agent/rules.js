@@ -2,6 +2,7 @@ const toMin = (dt) => Date.parse(`${dt}:00Z`) / 60000;
 
 
 export function enforceRules(answer) {
+  if (answer.status === "PROPOSAL_CREATED") return { ...answer, options: [], warnings: [] };
   const deadline = answer.deadline ? toMin(answer.deadline) : NaN;
   const options = answer.options.map((o) => {
     const arrival = toMin(o.arrival);
