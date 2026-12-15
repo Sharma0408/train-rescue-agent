@@ -21,7 +21,7 @@ const SCENARIOS = [
   },
 ];
 
-// What we send back to the agent as "memory" of this conversation
+
 function buildHistory(turns: Turn[]): HistoryItem[] {
   const history: HistoryItem[] = [];
   for (const t of turns) {
@@ -41,6 +41,22 @@ function buildHistory(turns: Turn[]): HistoryItem[] {
     history.push({ role: "assistant", content: lines.join("\n").slice(0, 3500) });
   }
   return history.slice(-16);
+}
+
+
+
+function proposalIdsOf(turn: Turn): string[] {
+  const ids: string[] = [];
+  for (const step of turn.steps) {
+    for (const r of step.results) {
+      if (!r.name.startsWith("propose_") || !r.ok) continue;
+      const id = (r.data as { proposalId?: unknown } | null)?.proposalId;
+      if (typeof id === "string" && !ids.includes(id)) ids.push(id);
+    }
+  }
+  const claimed = turn.answer?.proposalId;
+  if (claimed && !ids.includes(claimed)) ids.push(claimed);
+  return ids;
 }
 
 function findPnr(turns: Turn[]): string {
@@ -189,7 +205,7 @@ export default function App() {
                     <div key={w} className="notice warn">{w}</div>
                   ))}
 
-                  {a.options.length > 0 && (
+                  {a.status !== "PROPOSAL_CREATED" && a.options.length > 0 && (
                     <div className="options">
                       {a.options.map((o) => (
                         <OptionCard
@@ -204,7 +220,9 @@ export default function App() {
                     </div>
                   )}
 
-                  {a.proposalId && <ApprovalCard proposalId={a.proposalId} />}
+                  {proposalIdsOf(turn).map((pid) => (
+                    <ApprovalCard key={pid} proposalId={pid} />
+                  ))}
                   <p className="meta">{turn.steps.filter((s) => s.calls.length).length} tool steps · {turn.tokens ?? 0} tokens</p>
                 </div>
               )}
