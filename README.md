@@ -17,13 +17,25 @@ It reads the booking, checks live train status, searches alternatives, compares 
 
 ## Architecture
 ```
-React + Vite + TS  --SSE-->  Express API  -->  ToolLoopAgent (Vercel AI SDK v7, Gemini)
-  steps, Stop,                  /api/chat            |  MCP client (HTTP)
-  Approve card                  /api/proposals/*     v
-                                                  MCP server  (POST /mcp, 8 tools)
-                                                     |
-                                              RailwayBackend (interface)
-                                                 MockBackend  <- swap for real Spring Boot adapter
+React + Vite + TS
+  (steps, Stop, Approve card)
+        |
+        | SSE stream (and Approve / Reject calls)
+        v
+Express API  (/api/chat, /api/proposals/*)
+        |
+        v
+ToolLoopAgent  (Vercel AI SDK v7, Gemini) ----> Langfuse (traces)
+        |
+        | MCP client (HTTP)
+        v
+MCP server  (POST /mcp, 8 tools)
+        |
+        v
+RailwayBackend (interface)
+        |
+        v
+MockBackend  <-- swap for a real Spring Boot adapter
 ```
 Tools: `get_booking`, `get_train_status`, `search_trains`, `search_trains_with_connection`, `check_availability`,
 `check_connection_risk`, `propose_booking`, `propose_cancellation`.
